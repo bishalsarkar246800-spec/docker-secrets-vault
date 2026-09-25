@@ -1,231 +1,108 @@
-# 🛡️ Containerized Secure Vault (Production Release v1.0.0)
+<div align="center">
 
-> **Military-Grade Secret Enclave & Automated Credential Lifecycle System with Live Docker Container Hub & Hardware-Style Console.**
+# Containerized Secure Vault
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.109-009688.svg?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
-[![Docker](https://img.shields.io/badge/Docker-25.0+-2496ED.svg?style=flat&logo=docker)](https://www.docker.com)
-[![Nginx](https://img.shields.io/badge/Nginx-TLS%201.3-009639.svg?style=flat&logo=nginx)](https://nginx.org)
-[![Security](https://img.shields.io/badge/Crypto-AES--256--GCM-critical.svg)](#security-architecture)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**Zero-Trust Secrets Management Enclave, Automated Database Credential Rotation & Live Docker Container Hub.**  
+*Built with FastAPI, AES-256-GCM, MySQL 8.0, Nginx TLS 1.3, and Docker Compose.*
 
----
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Nginx](https://img.shields.io/badge/Nginx-TLS%201.3-009639?style=flat&logo=nginx&logoColor=white)](https://nginx.org/)
+[![Crypto](https://img.shields.io/badge/Crypto-AES--256--GCM-critical?style=flat)](#tech-stack--architecture)
+[![Status](https://img.shields.io/badge/Release-v1.0.0-10B981?style=flat)](#)
 
-## 📖 Overview
-
-**Containerized Secure Vault** is an open-source, enterprise-hardened Secrets Management Engine built with a retro mechanical hardware control console. It replaces vulnerable `.env` files and unencrypted databases with a zero-trust cryptographic vault that can be deployed anywhere with a single command.
-
-### 🌟 Key Highlights
-- **Cryptographic Enclave:** AES-256-GCM authenticated encryption with 96-bit randomized nonces and tamper-evident authentication tags.
-- **Automated Password Lifecycle & Rotation:** Background worker dynamically rotates target database credentials without downtime or connection leakage.
-- **Integrated Docker Container Hub:** Monitor, start, stop, pause, resume, restart, and spin up new microservice containers directly from the vault UI.
-- **Zero-Trust Role-Based Access Control (RBAC):** Fine-grained permissions (`admin`, `developer`, `readonly`) with an immutable forensic audit ledger.
-- **Tactile Retro-Mechanical Interface:** Industrial control-room dashboard featuring an animated rotary rotation selector, status LEDs, and dark terminal ledger.
+</div>
 
 ---
 
-## 🏗️ Architecture & Enclave Flow
+## Overview & Key Features
 
+**Containerized Secure Vault** is a hardened, self-hosted secrets management system designed to replace plaintext `.env` files with a containerized cryptographic enclave, automated credential rotation, and a retro hardware-style web console.
+
+- **AES-256-GCM Cryptographic Enclave (`app/crypto.py`):** Authenticated encryption using 96-bit randomized nonces and tamper-evident authentication tags powered by `cryptography`.
+- **JWT RBAC & Secret Versioning (`app/auth.py`):** Role-based access control using `PyJWT` and `bcrypt` password hashing, with full secret version history and rollback support.
+- **Zero-Downtime Credential Rotation (`app/rotator.py`):** Background `APScheduler` worker automatically rotates credentials on a target MySQL 8.0 database (`target_db`) with forensic audit trails (`app/audit.py`).
+- **Integrated Docker Container Hub (`app/routes/docker_routes.py`):** Monitor, start, stop, pause, resume, and restart containers directly from the web console.
+- **Hardened Multi-Container Deployment:** Multi-stage non-root `python:3.11-slim` Docker image (`vaultuser`), Nginx TLS 1.3 reverse proxy with rate limiting, and one-click macOS/Linux launchers.
+
+---
+
+## Tech Stack & Architecture
+
+| Layer | Technologies |
+| :--- | :--- |
+| **API & Scheduler** | Python 3.11, FastAPI, Uvicorn, Pydantic v2, APScheduler |
+| **Cryptography & Auth** | `cryptography` (AES-256-GCM), `PyJWT` (HS256), `passlib[bcrypt]` |
+| **Data & Persistence** | SQLAlchemy 2.0, PyMySQL, MySQL 8.0 (`vault_db` + simulated `target_db`) |
+| **Edge & Orchestration** | Docker (multi-stage non-root), Docker Compose, Nginx (TLS 1.3) |
+| **Testing** | `pytest`, `pytest-asyncio`, `httpx` |
+
+---
+
+## Project Structure
+
+```text
+containerized-secure-vault/
+├── app/
+│   ├── main.py                  # FastAPI entry point & healthcheck
+│   ├── config.py                # Pydantic settings & master key config
+│   ├── crypto.py                # AES-256-GCM encryption enclave
+│   ├── auth.py                  # JWT issuance & RBAC guards
+│   ├── audit.py                 # Forensic audit log writer
+│   ├── rotator.py               # Automated DB credential rotation worker
+│   ├── database.py / models.py / schemas.py
+│   ├── routes/                  # auth, secret, audit, docker, system endpoints
+│   └── static/index.html        # Retro hardware control console UI
+├── nginx/
+│   └── nginx.conf               # TLS 1.3 reverse proxy & rate limiting
+├── scripts/
+│   └── generate_certs.sh        # Self-signed TLS certificate generator
+├── tests/                       # pytest suite (auth RBAC, crypto, rotation, secrets)
+├── Dockerfile                   # Multi-stage hardened non-root runtime
+├── docker-compose.yml           # vault_db, target_db, vault_api, nginx
+├── .env.example                 # Environment template
+├── start.sh / stop.sh           # One-click Linux/macOS orchestration scripts
+└── START_VAULT.command          # Double-click macOS launcher
 ```
-+-----------------------------------------------------------------------------------+
-|                              EXTERNAL NETWORK / USER CLIENTS                      |
-|                      (Browsers, Microservices, Python/Node/Go Apps)               |
-+-----------------------------------------------------------------------------------+
-                                         |
-                                         | HTTPS / TLS 1.3 (Port 443)
-                                         v
-+-----------------------------------------------------------------------------------+
-|                        1. NGINX SECURE REVERSE PROXY                              |
-|   - Rate Limiting (10 req/s, burst 20)           - TLS 1.3 / Perfect Forward Secrecy|
-|   - Strict Security Headers (HSTS, CSP, nosniff) - Internal Docker Network Routing |
-+-----------------------------------------------------------------------------------+
-                                         |
-                                         | Internal Encrypted Bridge (vault_net)
-                                         v
-+-----------------------------------------------------------------------------------+
-|                             2. VAULT CORE API (FastAPI)                           |
-|   - AES-256-GCM Enclave Engine                   - Dynamic Nonce Generator         |
-|   - JWT RBAC Authenticator                       - Target DB Password Rotator      |
-|   - Unix Domain Socket Docker Bridge             - Immutable Forensic Auditor      |
-+-----------------------------------------------------------------------------------+
-           |                                     |                         |
-           | Unix Domain Socket                  | SQLAlchemy (TCP 3306)   | Direct Auth
-           v                                     v                         v
-+-----------------------+              +-------------------+     +------------------+
-|   3. DOCKER ENGINE    |              |   4. VAULT DB     |     |   5. TARGET DB   |
-| (/var/run/docker.sock)|              |   (MySQL 8.0)     |     |   (MySQL 8.0)    |
-| - Microservice Hub    |              | - Ciphertext Storage|   | - Application DB |
-| - Pause / Resume      |              | - Audit Trail     |     | - Automated DDL  |
-| - Protected Enclaves  |              | - User Records    |     |   User Rotation  |
-+-----------------------+              +-------------------+     +------------------+
-```
 
 ---
 
-## 🚀 Quick Start (Production Setup)
+## Getting Started / Local Setup
 
 ### Prerequisites
-- [Docker](https://docs.docker.com/get-docker/) (v20.10 or higher)
-- [Docker Compose](https://docs.docker.com/compose/) (v2.0 or higher)
-- Unix-like environment (macOS, Linux, or Windows WSL2)
+- **Docker** and **Docker Compose**
+- **Python 3.11+** (optional, for running `pytest` locally)
 
-### 1-Click Launch
-Clone the repository and run the automated production bootstrap:
+### One-Click Launch (Recommended)
+
 ```bash
-git clone https://github.com/your-username/containerized-secure-vault.git
+git clone https://github.com/bishalsarkar246800-spec/containerized-secure-vault.git
 cd containerized-secure-vault
-
-# Run the automated production launcher:
+chmod +x start.sh stop.sh
 ./start.sh
 ```
 
-`start.sh` automatically:
-1. Verifies the Docker engine status.
-2. Generates local self-signed TLS certificates with SAN extensions.
-3. Initializes `.env` with cryptographically random 256-bit Master Keys.
-4. Builds and launches all 4 isolated microservices.
-5. Runs health-check diagnostics until all systems report green.
+`start.sh` verifies Docker is running, generates TLS certificates via `scripts/generate_certs.sh`, provisions `.env` from `.env.example`, and launches the full multi-container stack.
 
-### Accessing the Dashboard
-- **Web Console:** Open [`https://localhost`](https://localhost) (or `https://<YOUR_LAN_IP>`)
-- **Default Master Admin:**
-  - **Username:** `admin`
-  - **Password:** `AdminSecureVaultPassword2026!` *(Change this in `.env` for production)*
+### Running Tests Locally
 
----
-
-## 👥 How Others Can Use Your Vault
-
-### A. Team Access Over Local Network / Wi-Fi
-If your team members are on the same Wi-Fi or office network:
-1. Find your machine's local IP (`ipconfig getifaddr en0` on macOS or `hostname -I` on Linux).
-2. Share the URL: `https://<YOUR_LOCAL_IP>` (e.g., `https://192.168.1.50`).
-3. Have users accept the self-signed SSL certificate in their browser.
-
-### B. Creating Team Accounts (RBAC)
-Administrators can register new team members with specific roles:
 ```bash
-curl -k -X POST https://localhost/auth/register \
-  -H "Authorization: Bearer <ADMIN_TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "developer_alex",
-    "password": "SecurePassword123!",
-    "role": "developer"
-  }'
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+pytest -v
 ```
 
-| Role | Read Secrets | Add / Edit Secrets | Delete Secrets | Container Hub Controls |
-|---|:---:|:---:|:---:|:---:|
-| **`admin`** | ✅ | ✅ | ✅ | Full (Start, Stop, Pause, Resume, Restart, Create, Delete) |
-| **`developer`** | ✅ | ✅ | ❌ | Read & Deploy only |
-| **`readonly`** | ✅ | ❌ | ❌ | View only |
+### Stopping the Stack
 
----
-
-## 🔗 Connecting Your Microservices to the Vault (API Integration)
-
-Never store raw database passwords or third-party API keys in static `.env` files. Have your microservices fetch them on startup from the Vault:
-
-### Python Example
-```python
-import os
-import requests
-
-VAULT_URL = os.getenv("VAULT_URL", "https://localhost")
-VAULT_USER = os.getenv("VAULT_USER", "developer_alex")
-VAULT_PASS = os.getenv("VAULT_PASS", "SecurePassword123!")
-
-# 1. Authenticate with Vault
-auth_resp = requests.post(
-    f"{VAULT_URL}/auth/login",
-    json={"username": VAULT_USER, "password": VAULT_PASS},
-    verify=False # Set to cert path in production
-)
-token = auth_resp.json()["access_token"]
-
-# 2. Retrieve Decrypted Secret
-headers = {"Authorization": f"Bearer {token}"}
-secret_resp = requests.get(f"{VAULT_URL}/secrets/TARGET_DB_PASSWORD", headers=headers, verify=False)
-db_password = secret_resp.json()["value"]
-
-print(f"Connected to DB using live vaulted secret: {db_password}")
-```
-
-### Node.js / Express Example
-```javascript
-const axios = require('axios');
-const https = require('https');
-
-const agent = new https.Agent({ rejectUnauthorized: false });
-
-async function getVaultSecret(secretKey) {
-  // 1. Authenticate
-  const auth = await axios.post('https://localhost/auth/login', {
-    username: 'developer_alex',
-    password: 'SecurePassword123!'
-  }, { httpsAgent: agent });
-  
-  const token = auth.data.access_token;
-  
-  // 2. Fetch Secret
-  const res = await axios.get(`https://localhost/secrets/${secretKey}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    httpsAgent: agent
-  });
-  
-  return res.data.value;
-}
-```
-
----
-
-## 🐳 How Docker Container Linking Works
-
-The Vault API communicates directly with the Docker Engine daemon via the Unix domain socket `/var/run/docker.sock`.
-
-### 1. Connecting External Containers to Vault Network
-If a team member is running another Docker container (e.g., Redis, RabbitMQ, or an API backend) and wants it inside the Vault ecosystem:
 ```bash
-docker run -d \
-  --name my_microservice \
-  --network containerized-secure-vault_vault_net \
-  my-app-image:latest
-```
-It immediately appears in the Vault dashboard's **`DOCKER ENGINE`** tab!
-
-### 2. Launching Containers Directly From Web UI
-1. Click **`+ NEW CONTAINER`** in the Connected Apps Hub.
-2. Enter the Docker Image (e.g., `redis:alpine` or `postgres:15-alpine`).
-3. Set desired container name and port forwarding (e.g., `6379:6379`).
-4. Click **`LAUNCH CONTAINER`**. The Vault engine pulls the image and launches it automatically.
-
----
-
-## 🔒 Security Architecture
-
-1. **AES-256-GCM:** Authenticated symmetric encryption prevents both ciphertext sniffing and bit-flipping attacks.
-2. **Dynamic 96-bit Nonces:** Every encryption generates a cryptographically random initialization vector via `os.urandom(12)`, stored alongside the ciphertext.
-3. **Protected Core Enclave:** Critical vault infrastructure containers (`vault_api`, `vault_nginx`) are protected with strict guards to prevent accidental deletion or UI denial-of-service.
-4. **Immutable Audit Ledger:** Every login, decryption, creation, deletion, rotation, and Docker event is permanently appended to the database with IP tracking and timestamping.
-5. **Reverse Proxy Shield:** Nginx enforces TLS 1.3 ciphers, rate limiting (10 req/sec), and security headers (`HSTS`, `X-Frame-Options`, `X-Content-Type-Options`).
-
----
-
-## 🧪 Testing & Verification
-
-Run the full automated test suite containing 19 unit & integration tests:
-```bash
-PYTHONPATH=. .venv/bin/pytest -v tests/
+./stop.sh
 ```
 
-Test coverage includes:
-- Authentication, Password Complexity & RBAC enforcement
-- AES-256-GCM encryption/decryption cycles & tamper detection
-- Database password rotation & failure rollback
-- Secret CRUD lifecycle & version rollback
-- Audit log persistence & pagination
-
 ---
 
-## 📄 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Author
+
+**Bishal Sarkar**  
+GitHub: [@bishalsarkar246800-spec](https://github.com/bishalsarkar246800-spec)

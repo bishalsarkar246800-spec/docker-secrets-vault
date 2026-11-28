@@ -1,0 +1,105 @@
+services:
+  # ==========================================
+  # 1. Vault Database (Stores Secrets, Versions, Audit Logs)
+  # ==========================================
+  vault_db:
+    image: mysql:8.0
+    container_name: vault_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${VAULT_DB_ROOT_PASSWORD:-vault_root_secure_pass_2026}
+      MYSQL_DATABASE: ${VAULT_DB_NAME:-vault_db}
+      MYSQL_USER: ${VAULT_DB_USER:-vault_user}
+      MYSQL_PASSWORD: ${VAULT_DB_PASSWORD:-vault_secure_password_123}
+    volumes:
+      - vault_db_data:/var/lib/mysql
+    networks:
+      - vault_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${VAULT_DB_ROOT_PASSWORD:-vault_root_secure_pass_2026}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ==========================================
+  # 2. Target Database (Simulated App DB for Rotation)
+  # ==========================================
+  target_db:
+    image: mysql:8.0
+    container_name: target_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${TARGET_DB_ADMIN_PASSWORD:-target_root_password_123}
+      MYSQL_DATABASE: ${TARGET_DB_NAME:-application_db}
+      MYSQL_USER: ${TARGET_DB_APP_USER:-app_user}
+      MYSQL_PASSWORD: ${INITIAL_TARGET_APP_PASSWORD:-InitialAppUserPassword2026!}
+    volumes:
+      - target_db_data:/var/lib/mysql
+    networks:
+      - vault_net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${TARGET_DB_ADMIN_PASSWORD:-target_root_password_123}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # ==========================================
+  # 3. Vault API Service (FastAPI)
+  # ==========================================
+  vault_api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vault_api
+    restart: unless-stopped
+    user: "0:0"
+    depends_on:
+      vault_db:
+        condition: service_healthy
+      target_db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      VAULT_DB_HOST: vault_db
+      TARGET_DB_HOST: target_db
+    volumes:
+      - ./app/static:/app/app/static:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - vault_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # ==========================================
+  # 4. Nginx TLS Reverse Proxy
+  # ==========================================
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: vault_nginx
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      vault_api:
+        condition: service_healthy
+    networks:
+      - vault_net
+
+networks:
+  vault_net:
+    driver: bridge
+
+volumes:
+  vault_db_data:
+  target_db_data:

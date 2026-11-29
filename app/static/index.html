@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VAULT // V-01 SECURE AUDIO-GRADE KEYSTORE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:italic@0;1&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #f4efe6;
+      --panel-beige: #e8e1d5;
+      --panel-dark: #201f1d;
+      --amber-lcd: #ff9900;
+      --amber-lcd-dim: rgba(255, 153, 0, 0.15);
+      --groove-border: #d4cbbe;
+      --text-main: #1c1a17;
+      --text-muted: #797267;
+      --accent-orange: #e65c00;
+      --accent-blue: #2354e6;
+      --status-led-green: #2ecc71;
+      --status-led-red: #e74c3c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(0,0,0,0.02) 1px, transparent 1px);
+      background-size: 16px 16px;
+      padding: 16px 20px;
+    }
+
+    .retro-chassis {
+      max-width: 100%;
+      margin: 0;
+      width: 100%;
+      background: var(--panel-beige);
+      border: 2px solid #33302a;
+      border-radius: 20px;
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.8) inset,
+        0 8px 0 #b3a998;
+      padding: 24px 32px;
+      position: relative;
+    }
+
+    /* Screws on retro audio hardware corners */
+    .screw {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #c2b8a7;
+      border: 1px solid #7d7568;
+      border-radius: 50%;
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.4);
+    }
+    .screw::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 2px;
+      width: 6px;
+      height: 1px;
+      background: #47423b;
+    }
+    .screw-tl { top: 14px; left: 16px; transform: rotate(25deg); }
+    .screw-tr { top: 14px; right: 16px; transform: rotate(110deg); }
+    .screw-bl { bottom: 14px; left: 16px; transform: rotate(70deg); }
+    .screw-br { bottom: 14px; right: 16px; transform: rotate(15deg); }
+
+    /* Top Brand & Volume/Mode Bar */
+    .top-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #33302a;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .model-number {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+
+    .model-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent-orange);
+      font-weight: 600;
+      background: #fbf9f5;
+      padding: 2px 8px;
+      border: 1px solid #33302a;
+      border-radius: 4px;
+    }
+
+    .status-dial-group {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .led-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .led-bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--status-led-green);
+      box-shadow: 0 0 8px rgba(46, 204, 113, 0.8), inset 1px 1px 2px rgba(255,255,255,0.8);
+      border: 1px solid #1e824c;
+    }
+
+    /* Main Console Area (3-Column Widescreen Layout) */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 320px 1.4fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    /* Column 3: Multi-App Bridge Hub (Integrate and View Apps) */
+    .app-bridge-deck {
+      background: #ddd4c5;
+      border: 2px solid #33302a;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .bridge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px dashed #b8ad9c;
+      padding-bottom: 10px;
+    }
+
+    .bridge-tab-bar {
+      display: flex;
+      gap: 6px;
+      background: #cfc5b4;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid #33302a;
+    }
+
+    .bridge-tab {
+      padding: 5px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 5px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: #554f46;
+      transition: all 0.1s ease;
+    }
+
+    .bridge-tab.active {
+      background: #fff;
+      color: #1c1a17;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .app-screen-frame {
+      background: #141312;
+      border: 2px solid #33302a;
+      border-radius: 10px;
+      height: 380px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Precision Telemetry Glass Panel */
+    .telemetry-rack-card {
+      background: #181715;
+      border: 2px solid #33302a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.6);
+      position: relative;
+    }
+    .telemetry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+    }
+    .telemetry-row:hover {
+      background: rgba(255,255,255,0.04);
+    }
+    .telemetry-service-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f0ebe1;
+      font-weight: 600;
+    }
+    .telemetry-port-pill {
+      background: #252320;
+      color: var(--amber-lcd);
+      border: 1px solid rgba(255,153,0,0.3);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .telemetry-pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-led-green);
+      box-shadow: 0 0 8px rgba(46, 204, 113, 0.9);
+      display: inline-block;
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    /* Key Generator Glass Instrument */
+    .key-generator-card {
+      background: #fbf9f5;
+      border: 2px solid #33302a;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 0 #33302a;
+    }
+    .key-display-screen {
+      background: #141312;
+      border: 1.5px solid #33302a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.8);
+      position: relative;
+    }
+    .key-text-lcd {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      color: #00ff7f;
+      letter-spacing: 0.5px;
+      overflow-x: auto;
+      white-space: nowrap;
+      text-shadow: 0 0 6px rgba(0,255,127,0.4);
+    }
+    .btn-key-tool {
+      background: #2a2825;
+      border: 1px solid #4a453e;
+      color: #d6cebf;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-key-tool:hover {
+      background: #383530;
+      color: #fff;
+    }
+
+    /* Docker Container Management Deck Styles */
+    .docker-deck-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .docker-node-card {
+      background: #181715;
+      border: 1.5px solid #33302a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .docker-node-card:hover {
+      border-color: #554e44;
+      background: #1e1d1a;
+    }
+    .docker-node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .docker-node-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      color: #f5efe6;
+      font-weight: 700;
+    }
+    .docker-node-actions {
+      display: flex;
+      gap: 5px;
+    }
+    .btn-docker-ctrl {
+      border: 1px solid #47423b;
+      background: #2b2824;
+      color: #d6cebf;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+    .btn-docker-ctrl:hover {
+      background: #3d3933;
+      color: #fff;
+    }
+    .btn-docker-start {
+      color: #2ecc71;
+      border-color: rgba(46, 204, 113, 0.4);
+    }
+    .btn-docker-start:hover {
+      background: #163821;
+    }
+    .btn-docker-stop {
+      color: #e74c3c;
+      border-color: rgba(231, 76, 60, 0.4);
+    }
+    .btn-docker-stop:hover {
+      background: #3d1c19;
+    }
+    .btn-docker-pause {
+      color: #ff9900;
+      border-color: rgba(255, 153, 0, 0.4);
+    }
+    .btn-docker-pause:hover {
+      background: #3d2b12;
+    }
+    .btn-docker-resume {
+      color: #2ecc71;
+      border-color: rgba(46, 204, 113, 0.4);
+    }
+    .btn-docker-resume:hover {
+      background: #163821;
+    }
+    .btn-docker-restart {
+      color: #f39c12;
+      border-color: rgba(243, 156, 18, 0.4);
+    }
+    .btn-docker-restart:hover {
+      background: #3d2b12;
+    }
+    .btn-docker-delete {
+      color: #c0392b;
+      border-color: rgba(192, 57, 43, 0.4);
+    }
+    .btn-docker-delete:hover {
+      background: #4a1914;
+      color: #ff6b6b;
+    }
+    .docker-node-sub {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.67rem;
+      color: #8c8273;
+    }
+
+    .app-frame-topbar {
+      background: #252320;
+      padding: 6px 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: #a89f91;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #33302a;
+    }
+
+    /* Left Control Desk (Braun Tape Deck / TE style) */
+    .control-deck {
+      background: #ddd4c5;
+      border: 2px solid #33302a;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Retro LCD Screen */
+    .amber-lcd-screen {
+      background: #141312;
+      border: 2px solid #33302a;
+      border-radius: 8px;
+      padding: 16px;
+      color: var(--amber-lcd);
+      font-family: 'IBM Plex Mono', monospace;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.9);
+      position: relative;
+    }
+
+    .lcd-header {
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      color: rgba(255, 153, 0, 0.6);
+      border-bottom: 1px dashed rgba(255, 153, 0, 0.25);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .lcd-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* Physical Tactile Push Buttons */
+    .btn-tactile {
+      background: #efe9df;
+      border: 2px solid #33302a;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #33302a;
+      box-shadow: 0 4px 0 #33302a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.08s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-tactile:hover {
+      background: #fff;
+    }
+
+    .btn-tactile:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 #33302a;
+    }
+
+    .btn-orange {
+      background: #eb5e28;
+      color: #fff;
+      border-color: #33302a;
+      box-shadow: 0 4px 0 #8c2e08;
+    }
+    .btn-orange:hover {
+      background: #f07142;
+    }
+    .btn-orange:active {
+      box-shadow: 0 0 0 #8c2e08;
+    }
+
+    /* Apple Liquid Glass Tactile Rotary Knob */
+    .rotary-panel {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      border-radius: 20px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      box-shadow: 
+        0 12px 30px rgba(0, 0, 0, 0.05),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .rotary-dial {
+      width: 104px;
+      height: 104px;
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.95), rgba(235, 228, 218, 0.75) 60%, rgba(215, 205, 192, 0.9) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      box-shadow: 
+        0 16px 32px rgba(50, 40, 30, 0.12),
+        0 4px 10px rgba(0, 0, 0, 0.08),
+        inset 0 2px 4px rgba(255, 255, 255, 1),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.06);
+      position: relative;
+      cursor: grab;
+      margin: 14px 0;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+      backdrop-filter: blur(12px);
+    }
+    .rotary-dial:active {
+      cursor: grabbing;
+      box-shadow: 
+        0 8px 18px rgba(50, 40, 30, 0.18),
+        0 2px 5px rgba(0, 0, 0, 0.08),
+        inset 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+
+    .dial-indicator {
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(180deg, #ff6b35, #e65100);
+      border-radius: 4px;
+      position: absolute;
+      top: 10px;
+      left: calc(50% - 2px);
+      box-shadow: 0 2px 6px rgba(230, 81, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .dial-glass-reflect {
+      position: absolute;
+      top: 4px;
+      left: 12px;
+      right: 12px;
+      height: 38px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+      border-radius: 50px 50px 0 0;
+      pointer-events: none;
+    }
+
+    .dial-center-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      top: calc(50% - 7px);
+      left: calc(50% - 7px);
+      background: radial-gradient(circle at 35% 35%, #ffffff, #cfc5b4);
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Right Side: Secrets Rack */
+    .rack-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rack-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .rack-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #33302a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rack-tape-label {
+      background: #fbf8f2;
+      border: 1px solid #33302a;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      color: #554f46;
+      font-weight: 600;
+    }
+
+    /* Secret Cards (Looks like individual Tape Cassettes or Audio modules) */
+    .secrets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .secret-card {
+      background: #fbf9f5;
+      border: 2px solid #33302a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: 0 3px 0 #33302a;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .secret-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #33302a;
+      background: #ffffff;
+    }
+
+    .secret-meta-name {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #201f1d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-ver {
+      background: #e6dfd1;
+      border: 1px solid #33302a;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      font-weight: 600;
+    }
+
+    .secret-desc-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 4px 0 8px 0;
+    }
+
+    .secret-strip {
+      background: #1c1a17;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      color: #ff9900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Action buttons on card */
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-action-pill {
+      background: #e6ded1;
+      border: 1.5px solid #33302a;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #33302a;
+      transition: all 0.08s ease;
+    }
+    .btn-action-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #33302a;
+    }
+    .btn-action-pill:hover {
+      background: #fff;
+    }
+
+    /* Bottom: Mechanical Audit Register (Thermal Paper Printout Style) */
+    .audit-register-box {
+      margin-top: 12px;
+      background: #fdfbf7;
+      border: 2px solid #33302a;
+      border-radius: 14px;
+      padding: 18px 24px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .register-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #615a4e;
+      border-bottom: 1px dashed #d1c6b4;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .receipt-log-line {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.8;
+      display: grid;
+      grid-template-columns: 140px 100px 90px 140px 1fr;
+      border-bottom: 1px solid #f1eae0;
+      color: #423d35;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Vintage Dialog Modal */
+    .vintage-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(30, 27, 24, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vintage-card {
+      background: #f4efe6;
+      border: 3px solid #33302a;
+      border-radius: 16px;
+      padding: 28px;
+      width: 90%;
+      max-width: 480px;
+      box-shadow: 0 12px 0 #33302a;
+    }
+
+    .vintage-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #33302a;
+      border-radius: 6px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+      background: #fff;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .vintage-input:focus {
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(230, 92, 0, 0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="retro-chassis">
+    <!-- Corner Decorative Screws -->
+    <div class="screw screw-tl"></div>
+    <div class="screw screw-tr"></div>
+    <div class="screw screw-bl"></div>
+    <div class="screw screw-br"></div>
+
+    <!-- Top Master Control Header -->
+    <div class="top-panel">
+      <div class="brand-group">
+        <span class="model-number">VAULT-01</span>
+        <span class="model-sub">AES-256 MECHANICAL KEYSTORE</span>
+      </div>
+
+      <div class="status-dial-group">
+        <div class="led-indicator">
+          <div class="led-bulb"></div>
+          <span>POWER / TLS 1.3</span>
+        </div>
+        <button class="btn-tactile" id="auth-state-btn" onclick="openLoginModal()" style="padding:6px 14px; font-size:0.75rem;">
+          🔑 AUTHENTICATE
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Working Grid -->
+    <div class="main-grid">
+      
+      <!-- Left Column: Analog Hardware Controls -->
+      <div class="control-deck">
+        <!-- Amber LCD Screen -->
+        <div class="amber-lcd-screen">
+          <div class="lcd-header">
+            <span>ROTATION MONITOR</span>
+            <span id="lcd-clock" style="color:var(--amber-lcd); font-weight:700; font-size:0.85rem; letter-spacing:1px;">--:--:--</span>
+          </div>
+          <div class="lcd-value" id="lcd-status-text">SYSTEM ARMED</div>
+          <div style="font-size:0.75rem; margin-top:6px; opacity:0.9; color:#ffb347;" id="lcd-sub-text">ENCLAVE SECURE</div>
+        </div>
+
+        <!-- Teenage Engineering / Dieter Rams Inspired Interactive Rotary Knob -->
+        <div class="rotary-panel" id="knob-panel">
+          <span style="font-family:'IBM Plex Mono', monospace; font-size:0.7rem; font-weight:700; color:#786f63;">
+            MANUAL ROTATION SELECTOR
+          </span>
+          
+          <div class="rotary-dial" id="rotary-knob" title="Drag to smoothly rotate">
+            <div class="dial-glass-reflect"></div>
+            <div class="dial-indicator"></div>
+            <div class="dial-center-dot"></div>
+          </div>
+
+          <span style="font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--accent-orange); font-weight:600;" id="knob-label">
+            MODE: 30 DAYS
+          </span>
+        </div>
+
+        <!-- Push Buttons -->
+        <button class="btn-tactile btn-orange" onclick="openNewSecretModal()">
+          + STORE NEW SECRET
+        </button>
+
+        <button class="btn-tactile" onclick="refreshVault()">
+          ⚡ REFRESH RACK
+        </button>
+      </div>
+
+      <!-- Right Column: Secret Modules Rack -->
+      <div class="rack-panel">
+        <div class="rack-header">
+          <div class="rack-title">
+            <span>ACTIVE KEY CASSETTES</span>
+            <span class="rack-tape-label" id="secret-counter-tape">0 REGISTERED</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="rack-search-input" placeholder="🔍 Search secrets..." oninput="handleSearch(this.value)" style="padding:4px 8px; border:1.5px solid #33302a; border-radius:6px; font-family:'IBM Plex Mono'; font-size:0.75rem; background:#fff; outline:none; width:150px;">
+            <button class="btn-action-pill" style="color:var(--accent-orange);" onclick="exportDotEnv()" title="Download all active keys as .env">
+              📥 EXPORT .ENV
+            </button>
+            <button class="btn-action-pill" onclick="loadAuditLogs()">
+              🖨️ PRINT LOGS
+            </button>
+          </div>
+        </div>
+
+        <!-- Cassette Cards Rack -->
+        <div class="secrets-list" id="secrets-rack">
+          <div style="background:#fff; border:2px dashed #b8ad9c; border-radius:12px; padding:36px; text-align:center; color:#786f63; font-family:'IBM Plex Mono';">
+            CLICK 'AUTHENTICATE' TO INSERT KEY CARD
+          </div>
+        </div>
+      </div>
+
+      <!-- Third Column: Linked Multi-App Monitor & Webhook Live Stream -->
+      <div class="app-bridge-deck">
+        <div class="bridge-header">
+          <span style="font-family:'Syne', sans-serif; font-size:1rem; font-weight:700;">CONNECTED APPS HUB</span>
+          <div class="bridge-tab-bar">
+            <button class="bridge-tab active" id="tab-app-docker" onclick="switchAppTab('docker')">DOCKER ENGINE</button>
+            <button class="bridge-tab" id="tab-app-target" onclick="switchAppTab('target')">TARGET DB</button>
+            <button class="bridge-tab" id="tab-app-webhooks" onclick="switchAppTab('webhooks')">SERVICES</button>
+            <button class="bridge-tab" id="tab-app-viewer" onclick="switchAppTab('viewer')">APP VIEW</button>
+          </div>
+        </div>
+
+        <!-- Tab 0: Live Docker Engine Management & Container Controls -->
+        <div id="content-app-docker" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="docker-deck-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="telemetry-pulse-dot"></span>
+              <span style="font-family:'IBM Plex Mono', monospace; font-size:0.78rem; font-weight:700; color:#1c1a17;">LIVE CONTAINERS</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-action-pill" style="padding:3px 8px; font-size:0.68rem;" onclick="loadDockerContainers()">↻ SYNC</button>
+              <button class="btn-action-pill" style="padding:3px 8px; font-size:0.68rem; background:var(--accent-orange); color:#fff; border-color:#33302a;" onclick="openNewContainerModal()">+ NEW CONTAINER</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Container List Card Container -->
+          <div id="docker-containers-list" style="display:flex; flex-direction:column; gap:8px; max-height:420px; overflow-y:auto; padding-right:2px;">
+            <div style="background:#181715; border-radius:8px; padding:16px; text-align:center; font-family:'IBM Plex Mono'; font-size:0.75rem; color:#8c8273;">
+              Loading live containers from /var/run/docker.sock...
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 1: Live Target Database Connection Status & Microservices Telemetry -->
+        <div id="content-app-target" style="display:none; flex-direction:column; gap:14px;">
+          
+          <!-- Live Target DB Banner -->
+          <div style="background:#fbf9f5; border:2px solid #33302a; border-radius:12px; padding:12px 14px; box-shadow:0 3px 0 #33302a;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="telemetry-pulse-dot"></span>
+                <span style="font-family:'IBM Plex Mono', monospace; font-size:0.8rem; font-weight:700; color:#1c1a17;">TARGET DB: application_db</span>
+              </div>
+              <span style="background:#d4edda; color:#155724; font-size:0.65rem; font-family:'IBM Plex Mono'; padding:3px 7px; border-radius:4px; font-weight:700; border:1px solid #c3e6cb;">CONNECTED</span>
+            </div>
+            <div style="font-size:0.72rem; color:#6b6459; margin-top:6px; font-family:'IBM Plex Mono'; display:flex; justify-content:space-between;">
+              <span>Host: <b style="color:#1c1a17;">target_db:3306</b></span>
+              <span>User: <b style="color:#1c1a17;">app_user</b></span>
+            </div>
+          </div>
+
+          <!-- High-Precision Telemetry Chassis -->
+          <div class="telemetry-rack-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed rgba(255,153,0,0.3); padding-bottom:8px; margin-bottom:8px;">
+              <span style="font-family:'IBM Plex Mono', monospace; font-size:0.75rem; font-weight:700; color:var(--amber-lcd); letter-spacing:0.5px;">CONTAINER FABRIC STATUS</span>
+              <span style="font-family:'IBM Plex Mono', monospace; font-size:0.68rem; color:#8c8273;">4/4 ONLINE</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              <div class="telemetry-row">
+                <div class="telemetry-service-name">
+                  <span class="telemetry-pulse-dot"></span>
+                  <span>FastAPI Core Engine</span>
+                </div>
+                <span class="telemetry-port-pill">:8000</span>
+              </div>
+
+              <div class="telemetry-row">
+                <div class="telemetry-service-name">
+                  <span class="telemetry-pulse-dot"></span>
+                  <span>Nginx Edge TLS Gateway</span>
+                </div>
+                <span class="telemetry-port-pill">:443</span>
+              </div>
+
+              <div class="telemetry-row">
+                <div class="telemetry-service-name">
+                  <span class="telemetry-pulse-dot"></span>
+                  <span>Vault DB Storage</span>
+                </div>
+                <span class="telemetry-port-pill">:3306</span>
+              </div>
+
+              <div class="telemetry-row">
+                <div class="telemetry-service-name">
+                  <span class="telemetry-pulse-dot"></span>
+                  <span>Production Target Client</span>
+                </div>
+                <span class="telemetry-port-pill">:3306</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant Key Generator Precision Tool -->
+          <div class="key-generator-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <span style="font-family:'Syne', sans-serif; font-size:0.8rem; font-weight:700; color:#1c1a17; letter-spacing:0.5px;">CRYPTOGRAPHIC KEY GENERATOR</span>
+              <button class="btn-action-pill" style="padding:4px 10px; font-size:0.72rem; display:flex; align-items:center; gap:4px;" onclick="generateQuickKey()">
+                <span>🎲</span> <b>GENERATE</b>
+              </button>
+            </div>
+            
+            <div class="key-display-screen">
+              <div id="quick-gen-val" class="key-text-lcd">
+                7xK$mQ9!vL2#wP4@zN8^yT6*
+              </div>
+              <button class="btn-key-tool" onclick="copyQuickKey()" id="btn-copy-quick" title="Copy to clipboard">
+                <span>📋</span> COPY
+              </button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-family:'IBM Plex Mono'; font-size:0.65rem; color:#786f63;">
+              <span>ENTROPY: 192-BIT AES</span>
+              <span id="quick-gen-feedback" style="color:var(--status-led-green); font-weight:600;">READY</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Tab 2: Connected Services list -->
+        <div id="content-app-webhooks" style="display:none; flex-direction:column; gap:10px;">
+          <div style="font-family:'IBM Plex Mono'; font-size:0.75rem; color:#665f54;">
+            Applications retrieving credentials automatically via API:
+          </div>
+          <div style="background:#fbf9f5; border:1.5px solid #33302a; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-family:'IBM Plex Mono'; font-size:0.8rem; font-weight:700;">Production Backend</div>
+              <div style="font-size:0.7rem; color:#7a7266;">Token: Bearer JWT • Last Sync: 2m ago</div>
+            </div>
+            <span style="color:#2ecc71; font-size:0.8rem;">● Live</span>
+          </div>
+          <div style="background:#fbf9f5; border:1.5px solid #33302a; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-family:'IBM Plex Mono'; font-size:0.8rem; font-weight:700;">Payment Worker Service</div>
+              <div style="font-size:0.7rem; color:#7a7266;">Access: READ_ONLY • Last Sync: 5m ago</div>
+            </div>
+            <span style="color:#2ecc71; font-size:0.8rem;">● Live</span>
+          </div>
+          <div style="background:#fbf9f5; border:1.5px solid #33302a; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-family:'IBM Plex Mono'; font-size:0.8rem; font-weight:700;">CI/CD GitHub Action Runner</div>
+              <div style="font-size:0.7rem; color:#7a7266;">Exports .env automatically before deploy</div>
+            </div>
+            <span style="color:#2ecc71; font-size:0.8rem;">● Ready</span>
+          </div>
+        </div>
+
+        <!-- Tab 3: Interactive Embedded App Viewer -->
+        <div id="content-app-viewer" style="display:none; flex-direction:column; gap:10px;">
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="viewer-url-input" class="vintage-input" style="margin-bottom:0; padding:6px 10px; font-size:0.75rem;" placeholder="https://..." value="https://localhost/health">
+            <button class="btn-action-pill" onclick="loadAppInViewer()">LOAD</button>
+          </div>
+          <div class="app-screen-frame">
+            <div class="app-frame-topbar">
+              <span id="frame-status-title">HEALTH STATUS MONITOR</span>
+              <span style="color:#2ecc71;">● EMBEDDED</span>
+            </div>
+            <iframe id="embedded-app-iframe" src="/health" style="width:100%; height:100%; border:none; background:#0e0d0c; color:#fff;"></iframe>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Bottom: Mechanical Audit Register (Paper Receipt / Ledger) -->
+    <div class="audit-register-box">
+      <div class="register-title">
+        <span>IMMUTABLE JOURNAL // REGISTER LOG</span>
+        <span>SECURITY ENCLAVE LOGS</span>
+      </div>
+      <div id="receipt-logs" style="max-height:160px; overflow-y:auto;">
+        <div style="text-align:center; color:#998f80; padding:10px; font-family:'IBM Plex Mono'; font-size:0.8rem;">
+          No journal entries loaded. Authenticate to sync.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Login Dialog -->
+  <div class="vintage-modal" id="login-modal">
+    <div class="vintage-card">
+      <h3 style="font-family:'Syne', sans-serif; font-size:1.3rem; margin-bottom:14px;">OPERATOR AUTHENTICATION</h3>
+      <input type="text" id="login-user" class="vintage-input" placeholder="OPERATOR USERNAME" value="admin">
+      <input type="password" id="login-pass" class="vintage-input" placeholder="PASSKEY" value="AdminSecureVaultPassword2026!">
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-tactile" onclick="closeModal('login-modal')">CANCEL</button>
+        <button class="btn-tactile btn-orange" onclick="executeLogin()">AUTHENTICATE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Secret Dialog -->
+  <div class="vintage-modal" id="new-secret-modal">
+    <div class="vintage-card">
+      <h3 style="font-family:'Syne', sans-serif; font-size:1.3rem; margin-bottom:14px;">ENCRYPT NEW CASSETTE</h3>
+      <input type="text" id="sec-name" class="vintage-input" placeholder="SECRET IDENTIFIER (e.g. TARGET_DB_PASSWORD)">
+      <input type="text" id="sec-value" class="vintage-input" placeholder="PLAINTEXT PAYLOAD">
+      <input type="text" id="sec-desc" class="vintage-input" placeholder="USAGE DESCRIPTION (OPTIONAL)">
+      
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+        <input type="checkbox" id="sec-rotate" checked style="accent-color:var(--accent-orange); width:18px; height:18px;">
+        <label for="sec-rotate" style="font-family:'IBM Plex Mono', monospace; font-size:0.8rem; color:#4a453e;">
+          Enable Live Target DB Auto-Rotation
+        </label>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-tactile" onclick="closeModal('new-secret-modal')">CANCEL</button>
+        <button class="btn-tactile btn-orange" onclick="executeCreateSecret()">COMMIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Docker Container Dialog -->
+  <div class="vintage-modal" id="new-container-modal">
+    <div class="vintage-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-family:'Syne', sans-serif; font-size:1.25rem;">LAUNCH DOCKER CONTAINER</h3>
+        <span style="font-family:'IBM Plex Mono'; font-size:0.7rem; color:var(--accent-orange); font-weight:700;">DOCKER API</span>
+      </div>
+      <p style="font-size:0.75rem; color:#6b6459; margin-bottom:12px; font-family:'IBM Plex Mono';">
+        Deploy a live container directly into the containerized engine.
+      </p>
+      
+      <label style="font-family:'IBM Plex Mono'; font-size:0.7rem; font-weight:700;">IMAGE NAME (e.g. redis:alpine, nginx:alpine, python:3.11-slim)</label>
+      <input type="text" id="docker-img-name" class="vintage-input" placeholder="redis:alpine" value="redis:alpine">
+
+      <label style="font-family:'IBM Plex Mono'; font-size:0.7rem; font-weight:700;">CONTAINER NAME (OPTIONAL)</label>
+      <input type="text" id="docker-cnt-name" class="vintage-input" placeholder="my_cache_service">
+
+      <label style="font-family:'IBM Plex Mono'; font-size:0.7rem; font-weight:700;">PORT MAPPING (OPTIONAL, e.g. 6379:6379)</label>
+      <input type="text" id="docker-cnt-ports" class="vintage-input" placeholder="6379:6379">
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+        <button class="btn-tactile" onclick="closeModal('new-container-modal')">CANCEL</button>
+        <button class="btn-tactile btn-orange" id="btn-deploy-container" onclick="executeCreateContainer()">🚀 LAUNCH CONTAINER</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let authToken = localStorage.getItem('vault_token') || '';
+
+    // Clock in Amber LCD (Real local time)
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('lcd-clock').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' LOCAL';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Apple-Style Liquid Glass Smooth Inertia Physics for Knob
+    const knob = document.getElementById('rotary-knob');
+    let targetAngle = 144; // Default 30 Days
+    let currentAngle = 144;
+    let isDraggingKnob = false;
+    let knobCenter = { x: 0, y: 0 };
+    let previousPointerAngle = 0;
+    let velocity = 0;
+
+    const modes = [
+      { name: "MODE: 7 DAYS", days: 7, angle: 0 },
+      { name: "MODE: 14 DAYS", days: 14, angle: 72 },
+      { name: "MODE: 30 DAYS", days: 30, angle: 144 },
+      { name: "MODE: 60 DAYS", days: 60, angle: 216 },
+      { name: "MODE: 90 DAYS", days: 90, angle: 288 }
+    ];
+
+    // Smooth 60fps Spring / Lerp Loop (Liquid Glass feel)
+    function renderKnobPhysics() {
+      if (!isDraggingKnob) {
+        // Apply inertia friction
+        velocity *= 0.88;
+        targetAngle += velocity;
+      }
+      
+      // Smooth interpolation (Lerp with spring resistance)
+      const diff = targetAngle - currentAngle;
+      currentAngle += diff * 0.18;
+
+      // Normalize
+      const normalized = (currentAngle % 360 + 360) % 360;
+      knob.style.transform = `rotate(${currentAngle}deg)`;
+
+      // Match closest mode
+      const closest = modes.reduce((prev, curr) => {
+        const diffPrev = Math.min(Math.abs(prev.angle - normalized), 360 - Math.abs(prev.angle - normalized));
+        const diffCurr = Math.min(Math.abs(curr.angle - normalized), 360 - Math.abs(curr.angle - normalized));
+        return diffCurr < diffPrev ? curr : prev;
+      });
+      document.getElementById('knob-label').innerText = closest.name;
+
+      requestAnimationFrame(renderKnobPhysics);
+    }
+    requestAnimationFrame(renderKnobPhysics);
+
+    function getPointerAngle(clientX, clientY) {
+      const deltaX = clientX - knobCenter.x;
+      const deltaY = clientY - knobCenter.y;
+      let deg = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 90;
+      return (deg % 360 + 360) % 360;
+    }
+
+    knob.addEventListener('mousedown', (e) => {
+      isDraggingKnob = true;
+      velocity = 0;
+      const rect = knob.getBoundingClientRect();
+      knobCenter = {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2
+      };
+      previousPointerAngle = getPointerAngle(e.clientX, e.clientY);
+      e.preventDefault();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingKnob) return;
+      const currentPointerAngle = getPointerAngle(e.clientX, e.clientY);
+      let angleDiff = currentPointerAngle - previousPointerAngle;
+      
+      // Handle 360-0 boundary wrapping smoothly
+      if (angleDiff > 180) angleDiff -= 360;
+      if (angleDiff < -180) angleDiff += 360;
+
+      velocity = angleDiff * 0.9;
+      targetAngle += angleDiff;
+      previousPointerAngle = currentPointerAngle;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDraggingKnob) {
+        isDraggingKnob = false;
+        // Snap gently to nearest preset position like an Apple haptic dial
+        const norm = (targetAngle % 360 + 360) % 360;
+        const closest = modes.reduce((prev, curr) => {
+          const diffPrev = Math.min(Math.abs(prev.angle - norm), 360 - Math.abs(prev.angle - norm));
+          const diffCurr = Math.min(Math.abs(curr.angle - norm), 360 - Math.abs(curr.angle - norm));
+          return diffCurr < diffPrev ? curr : prev;
+        });
+        targetAngle += (closest.angle - norm);
+      }
+    });
+
+    // Support smooth Apple trackpad / mouse wheel momentum
+    knob.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      velocity += e.deltaY * 0.12;
+    }, { passive: false });
+
+    // Modals
+    function openLoginModal() { document.getElementById('login-modal').style.display = 'flex'; }
+    function openNewSecretModal() { 
+      if (!authToken) { openLoginModal(); return; }
+      document.getElementById('new-secret-modal').style.display = 'flex'; 
+    }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // Login Action
+    async function executeLogin() {
+      const user = document.getElementById('login-user').value;
+      const pass = document.getElementById('login-pass').value;
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user, password: pass })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          authToken = data.access_token;
+          localStorage.setItem('vault_token', authToken);
+          document.getElementById('auth-state-btn').innerText = `OPERATOR: ${user.toUpperCase()}`;
+          document.getElementById('lcd-status-text').innerText = 'OPERATOR LOADED';
+          document.getElementById('lcd-sub-text').innerText = 'KEY CARD VALID';
+          closeModal('login-modal');
+          refreshVault();
+          loadAuditLogs();
+        } else {
+          alert('Verification Failed: ' + (data.detail || 'Incorrect passkey'));
+        }
+      } catch (err) {
+        alert('Hardware Connection Error: ' + err.message);
+      }
+    }
+
+    // Search and Filter Secrets
+    let searchTimeout = null;
+    function handleSearch(query) {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        refreshVault(query);
+      }, 200);
+    }
+
+    // Export .env File (Instant one-click dev export)
+    async function exportDotEnv() {
+      if (!authToken) { openLoginModal(); return; }
+      try {
+        const res = await fetch('/secrets/export/env', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (res.ok) {
+          const text = await res.text();
+          const blob = new Blob([text], { type: 'text/plain' });
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = '.env';
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.getElementById('lcd-status-text').innerText = '.ENV EXPORTED';
+          document.getElementById('lcd-sub-text').innerText = 'DOWNLOAD COMPLETE';
+          loadAuditLogs();
+        } else {
+          alert('Export failed. Admin privilege required.');
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // Refresh Secrets (with search support)
+    async function refreshVault(searchQuery = '') {
+      if (!authToken) return;
+      try {
+        const url = searchQuery ? `/secrets?search=${encodeURIComponent(searchQuery)}` : '/secrets';
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (!res.ok) {
+          if (res.status === 401) { openLoginModal(); }
+          return;
+        }
+        const secrets = await res.json();
+        document.getElementById('secret-counter-tape').innerText = `${secrets.length} MODULES`;
+
+        const rack = document.getElementById('secrets-rack');
+        if (secrets.length === 0) {
+          rack.innerHTML = `<div style="background:#fff; border:2px dashed #b8ad9c; border-radius:12px; padding:36px; text-align:center; color:#786f63; font-family:'IBM Plex Mono';">EMPTY RACK. CLICK '+ STORE NEW SECRET' TO LOAD CASSETTE.</div>`;
+          return;
+        }
+
+        rack.innerHTML = secrets.map(sec => `
+          <div class="secret-card">
+            <div>
+              <div class="secret-meta-name">
+                <span>📁 ${sec.name}</span>
+                <span class="badge-ver">${sec.rotation_enabled ? 'AUTO' : 'STATIC'}</span>
+              </div>
+              <div class="secret-desc-text">${sec.description || 'No descriptive metadata assigned.'}</div>
+              
+              <div class="secret-strip">
+                <span id="strip-${sec.name}">••••••••••••••••••••</span>
+                <span style="font-size:0.7rem; color:#857d72;">AES-256</span>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn-action-pill" onclick="revealSecret('${sec.name}')">👁️ DECRYPT</button>
+              <button class="btn-action-pill" style="color:var(--accent-orange);" onclick="triggerRotation('${sec.name}')">🔄 ROTATE</button>
+              <button class="btn-action-pill" style="color:#b33927;" onclick="deleteSecret('${sec.name}')">✕</button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Reveal Secret
+    async function revealSecret(name) {
+      if (!authToken) return;
+      try {
+        const res = await fetch(`/secrets/${name}`, {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById(`strip-${name}`).innerText = `[v${data.version_num}] ${data.value}`;
+          document.getElementById('lcd-status-text').innerText = 'SECRET READ';
+          document.getElementById('lcd-sub-text').innerText = name.substring(0, 18);
+          loadAuditLogs();
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // Trigger Rotation
+    async function triggerRotation(name) {
+      if (!authToken) return;
+      if (!confirm(`Rotate password on target database for '${name}'?`)) return;
+
+      document.getElementById('lcd-status-text').innerText = 'ROTATING KEY...';
+      try {
+        const res = await fetch(`/secrets/${name}/rotate`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          document.getElementById('lcd-status-text').innerText = 'ROTATION SUCCESS';
+          document.getElementById('lcd-sub-text').innerText = 'NEW VERSION READY';
+          revealSecret(name);
+          loadAuditLogs();
+        } else {
+          document.getElementById('lcd-status-text').innerText = 'ROTATION FAIL';
+          alert('Error: ' + data.detail);
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // Delete
+    async function deleteSecret(name) {
+      if (!confirm(`Erase cassette '${name}' permanently?`)) return;
+      try {
+        const res = await fetch(`/secrets/${name}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (res.ok) {
+          refreshVault();
+          loadAuditLogs();
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // Store Secret
+    async function executeCreateSecret() {
+      const name = document.getElementById('sec-name').value;
+      const value = document.getElementById('sec-value').value;
+      const desc = document.getElementById('sec-desc').value;
+      const rotate = document.getElementById('sec-rotate').checked;
+
+      if (!name || !value) {
+        alert('Identifier and Value are mandatory.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/secrets', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: name,
+            value: value,
+            description: desc,
+            rotation_enabled: rotate,
+            rotation_interval_days: rotate ? 30 : null
+          })
+        });
+        if (res.ok) {
+          closeModal('new-secret-modal');
+          refreshVault();
+          loadAuditLogs();
+        }
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // Format timestamp nicely with local date + time (IST/Local user time)
+    function formatLogTimestamp(ts) {
+      if (!ts) return '-';
+      const d = new Date(ts.endsWith('Z') ? ts : ts + 'Z');
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    // Receipt Audit Logs
+    async function loadAuditLogs() {
+      if (!authToken) return;
+      try {
+        const res = await fetch('/audit-logs?limit=8', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const container = document.getElementById('receipt-logs');
+
+        container.innerHTML = data.logs.map(log => `
+          <div class="receipt-log-line">
+            <span>${formatLogTimestamp(log.timestamp)}</span>
+            <span style="font-weight:600;">${log.action}</span>
+            <span style="color:${log.status === 'SUCCESS' ? '#2ecc71' : '#e74c3c'}; font-weight:700;">${log.status}</span>
+            <span>${log.ip_address}</span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${log.details || '-'}</span>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Tab Switching for Connected Apps Hub
+    function switchAppTab(tabName) {
+      const tabs = ['docker', 'target', 'webhooks', 'viewer'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-app-${t}`);
+        const content = document.getElementById(`content-app-${t}`);
+        if (btn) btn.classList.remove('active');
+        if (content) content.style.display = 'none';
+      });
+      const activeBtn = document.getElementById(`tab-app-${tabName}`);
+      const activeContent = document.getElementById(`content-app-${tabName}`);
+      if (activeBtn) activeBtn.classList.add('active');
+      if (activeContent) activeContent.style.display = 'flex';
+      if (tabName === 'docker') {
+        loadDockerContainers();
+      }
+    }
+
+    // Modal helpers for Docker
+    function openNewContainerModal() {
+      openModal('new-container-modal');
+    }
+
+    // Live Docker Containers Management
+    async function loadDockerContainers() {
+      const containerEl = document.getElementById('docker-containers-list');
+      if (!containerEl) return;
+
+      if (!authToken) {
+        containerEl.innerHTML = `
+          <div style="background:#181715; border-radius:8px; padding:16px; text-align:center; font-family:'IBM Plex Mono'; font-size:0.75rem; color:#8c8273;">
+            Authenticate as Operator Admin to manage live Docker containers.
+          </div>`;
+        return;
+      }
+      try {
+        const res = await fetch('/docker/containers', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          containerEl.innerHTML = `
+            <div style="background:#2a1816; border:1px solid #e74c3c; border-radius:8px; padding:12px; font-family:'IBM Plex Mono'; font-size:0.75rem; color:#ff8080;">
+              Docker Engine: ${err.detail || 'Could not fetch containers'}
+            </div>`;
+          return;
+        }
+        const data = await res.json();
+
+        if (!data.containers || data.containers.length === 0) {
+          containerEl.innerHTML = '<div style="color:#8c8273; font-family:\'IBM Plex Mono\'; font-size:0.75rem; text-align:center;">No containers found.</div>';
+          return;
+        }
+
+        containerEl.innerHTML = data.containers.map(c => {
+          const isRunning = c.state === 'running';
+          const isPaused = c.state === 'paused';
+          const isCoreVault = (c.name === 'vault_api' || c.name === 'vault_nginx');
+          const safeId = String(c.id).trim();
+          
+          let statusColor = '#e74c3c';
+          if (isRunning) statusColor = '#2ecc71';
+          if (isPaused) statusColor = '#ff9900';
+
+          return `
+            <div class="docker-node-card">
+              <div class="docker-node-top">
+                <div class="docker-node-meta">
+                  <span style="width:8px; height:8px; border-radius:50%; background:${statusColor}; box-shadow:0 0 6px ${statusColor}; display:inline-block;"></span>
+                  <span>${c.name}</span>
+                  ${isPaused ? '<span style="font-size:0.6rem; color:#ff9900; background:#292218; padding:1px 5px; border-radius:3px; font-weight:700;">PAUSED</span>' : ''}
+                  ${isCoreVault ? '<span style="font-size:0.6rem; color:#ff9900; background:#292218; padding:1px 5px; border-radius:3px;">PROTECTED CORE</span>' : ''}
+                </div>
+                <div class="docker-node-actions">
+                  ${isCoreVault ? `
+                    <button class="btn-docker-ctrl btn-docker-restart" onclick="dockerAction('${safeId}', 'restart', '${c.name}', this)" title="Restart Core Service">↻ RESTART</button>
+                  ` : (isPaused ? `
+                    <button class="btn-docker-ctrl btn-docker-resume" onclick="dockerAction('${safeId}', 'unpause', '${c.name}', this)">▶ RESUME</button>
+                    <button class="btn-docker-ctrl btn-docker-stop" onclick="dockerAction('${safeId}', 'stop', '${c.name}', this)">⏹ STOP</button>
+                    <button class="btn-docker-ctrl btn-docker-delete" onclick="deleteContainerAction('${safeId}', '${c.name}', this)" title="Delete container">🗑️</button>
+                  ` : (isRunning ? `
+                    <button class="btn-docker-ctrl btn-docker-pause" onclick="dockerAction('${safeId}', 'pause', '${c.name}', this)" title="Pause execution state">⏸ PAUSE</button>
+                    <button class="btn-docker-ctrl btn-docker-stop" onclick="dockerAction('${safeId}', 'stop', '${c.name}', this)">⏹ STOP</button>
+                    <button class="btn-docker-ctrl btn-docker-restart" onclick="dockerAction('${safeId}', 'restart', '${c.name}', this)">↻</button>
+                    <button class="btn-docker-ctrl btn-docker-delete" onclick="deleteContainerAction('${safeId}', '${c.name}', this)" title="Delete container">🗑️</button>
+                  ` : `
+                    <button class="btn-docker-ctrl btn-docker-start" onclick="dockerAction('${safeId}', 'start', '${c.name}', this)">▶ START</button>
+                    <button class="btn-docker-ctrl btn-docker-delete" onclick="deleteContainerAction('${safeId}', '${c.name}', this)" title="Delete container">🗑️</button>
+                  `))}
+                </div>
+              </div>
+              <div class="docker-node-sub">
+                <span>Image: <code style="color:#f5efe6;">${c.image}</code></span>
+                <span>Ports: <b style="color:${c.ports !== 'None' ? '#ff9900' : '#777'};">${c.ports}</b></span>
+              </div>
+              <div style="font-family:'IBM Plex Mono'; font-size:0.65rem; color:#6b6459; display:flex; justify-content:space-between; margin-top:2px;">
+                <span>ID: ${safeId}</span>
+                <span style="color:${statusColor}; font-weight:600;">${c.status}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Perform Start / Stop / Pause / Unpause / Restart action
+    async function dockerAction(containerId, action, containerName, btnEl) {
+      if (!authToken) {
+        alert('Please authenticate first.');
+        return;
+      }
+      const cleanId = String(containerId).trim();
+      const cleanAction = String(action).trim();
+      const targetUrl = window.location.origin + '/docker/containers/' + cleanId + '/' + cleanAction;
+
+      const isCore = (containerName === 'vault_api' || containerName === 'vault_nginx');
+      if (isCore && cleanAction === 'restart') {
+        const proceed = confirm('Rebooting ' + containerName + ' will momentarily disconnect the web UI for ~2 seconds. Proceed?');
+        if (!proceed) return;
+      }
+
+      // Visual feedback: show spinning/loading on the clicked button
+      if (btnEl) {
+        btnEl.dataset.origHtml = btnEl.innerHTML;
+        btnEl.innerHTML = '<span style="display:inline-block; animation:spin 0.8s linear infinite;">↻</span>';
+        btnEl.disabled = true;
+      }
+
+      try {
+        const res = await fetch(targetUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + authToken,
+            'Accept': 'application/json'
+          }
+        });
+        if (res.ok) {
+          if (btnEl) btnEl.innerHTML = '✓';
+          setTimeout(loadDockerContainers, isCore ? 1500 : 500);
+          setTimeout(loadAuditLogs, isCore ? 1500 : 500);
+        } else {
+          if (isCore) {
+            setTimeout(loadDockerContainers, 1500);
+            setTimeout(loadAuditLogs, 1500);
+          } else {
+            const err = await res.json().catch(() => ({}));
+            alert('Docker action failed: ' + (err.detail || res.statusText || 'Operation rejected'));
+            if (btnEl) {
+              btnEl.innerHTML = btnEl.dataset.origHtml || '↻';
+              btnEl.disabled = false;
+            }
+          }
+        }
+      } catch (err) {
+        if (isCore) {
+          setTimeout(loadDockerContainers, 1500);
+          setTimeout(loadAuditLogs, 1500);
+        } else {
+          console.warn('Docker action network notice:', err);
+          setTimeout(loadDockerContainers, 500);
+        }
+      }
+    }
+
+    // Delete Container Action
+    async function deleteContainerAction(containerId, containerName) {
+      if (!authToken) {
+        alert('Please authenticate first.');
+        return;
+      }
+      const confirmDelete = confirm('Are you sure you want to PERMANENTLY REMOVE container \"' + containerName + '\"?');
+      if (!confirmDelete) return;
+
+      const cleanId = String(containerId).trim();
+      const targetUrl = window.location.origin + '/docker/containers/' + cleanId;
+
+      try {
+        const res = await fetch(targetUrl, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': 'Bearer ' + authToken,
+            'Accept': 'application/json'
+          }
+        });
+        if (res.ok) {
+          setTimeout(loadDockerContainers, 400);
+          setTimeout(loadAuditLogs, 400);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert('Deletion rejected: ' + (err.detail || res.statusText));
+        }
+      } catch (err) {
+        alert('Network request failed: ' + err.message);
+      }
+    }
+
+    // Execute Container Creation
+    async function executeCreateContainer() {
+      const img = document.getElementById('docker-img-name').value.trim();
+      const name = document.getElementById('docker-cnt-name').value.trim();
+      const portsRaw = document.getElementById('docker-cnt-ports').value.trim();
+      const btn = document.getElementById('btn-deploy-container');
+
+      if (!img) {
+        alert('Please specify an image name (e.g. redis:alpine)');
+        return;
+      }
+
+      let portMapping = null;
+      if (portsRaw && portsRaw.includes(':')) {
+        const parts = portsRaw.split(':');
+        portMapping = {};
+        portMapping[parts[1]] = parts[0];
+      }
+
+      btn.disabled = true;
+      btn.innerText = '⏳ PULLING & DEPLOYING...';
+
+      try {
+        const res = await fetch('/docker/containers/create', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            image: img,
+            name: name || null,
+            ports: portMapping
+          })
+        });
+
+        if (res.ok) {
+          closeModal('new-container-modal');
+          loadDockerContainers();
+          loadAuditLogs();
+          alert(`🚀 Container launched successfully!`);
+        } else {
+          const err = await res.json();
+          alert('Failed to launch container: ' + (err.detail || JSON.stringify(err)));
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = '🚀 LAUNCH CONTAINER';
+      }
+    }
+
+    // Instant Key Generator
+    function generateQuickKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()_+~=';
+      let key = '';
+      const array = new Uint32Array(24);
+      window.crypto.getRandomValues(array);
+      for (let i = 0; i < 24; i++) {
+        key += chars[array[i] % chars.length];
+      }
+      const el = document.getElementById('quick-gen-val');
+      const feedback = document.getElementById('quick-gen-feedback');
+      if (el) el.innerText = key;
+      if (feedback) {
+        feedback.innerText = 'GENERATED';
+        feedback.style.color = '#ff9900';
+        setTimeout(() => {
+          feedback.innerText = 'READY';
+          feedback.style.color = '#2ecc71';
+        }, 1200);
+      }
+    }
+
+    // Copy Generated Key to Clipboard
+    function copyQuickKey() {
+      const el = document.getElementById('quick-gen-val');
+      const feedback = document.getElementById('quick-gen-feedback');
+      const btn = document.getElementById('btn-copy-quick');
+      if (!el) return;
+      const key = el.innerText.trim();
+      navigator.clipboard.writeText(key).then(() => {
+        if (btn) btn.innerHTML = '<span>✓</span> COPIED';
+        if (feedback) {
+          feedback.innerText = 'COPIED TO CLIPBOARD';
+          feedback.style.color = '#2ecc71';
+        }
+        setTimeout(() => {
+          if (btn) btn.innerHTML = '<span>📋</span> COPY';
+          if (feedback) feedback.innerText = 'READY';
+        }, 2000);
+      }).catch(err => {
+        console.error(err);
+      });
+    }
+
+    // Load URL in Embedded App Viewer iframe
+    function loadAppInViewer() {
+      const input = document.getElementById('viewer-url-input');
+      const iframe = document.getElementById('embedded-app-iframe');
+      const title = document.getElementById('frame-status-title');
+      if (input && iframe) {
+        let url = input.value.trim();
+        if (!url) return;
+        iframe.src = url;
+        if (title) title.innerText = url.toUpperCase().replace(/^https?:\/\//, '');
+      }
+    }
+
+    // Init
+    if (authToken) {
+      document.getElementById('auth-state-btn').innerText = 'OPERATOR: ADMIN';
+      refreshVault();
+      loadAuditLogs();
+      loadDockerContainers();
+    }
+  </script>
+</body>
+</html>
